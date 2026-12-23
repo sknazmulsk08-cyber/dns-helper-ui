@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DNS Helper UI</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; background: #111315; color: #f3f4f6;
+      display: flex; flex-direction: column; justify-content: space-between; padding: 16px;
+    }
+    .top { text-align: center; opacity: 0.9; }
+    .brand { font-size: 26px; font-weight: 800; letter-spacing: 0.5px; }
+    .sub { color: #9ca3af; font-size: 14px; margin-top: 6px; }
+    .card {
+      max-width: 400px; width: 100%; margin: 24px auto; background: #1d2024;
+      border: 1px solid #2e333a; border-radius: 16px; padding: 22px; text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,.45);
+    }
+    .title { font-size: 22px; font-weight: 700; margin-bottom: 12px; }
+    .desc { color: #d1d5db; font-size: 14px; line-height: 1.6; }
+    .dns-box {
+      margin: 16px 0; padding: 12px; background: #121518; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; gap: 10px; font-family: monospace;
+    }
+    .btn {
+      width: 100%; padding: 12px; border: 0; border-radius: 10px; font-weight: 700; cursor: pointer;
+    }
+    .btn-blue { background: #0ea5e9; color: #fff; margin-bottom: 12px; }
+    .warn {
+      background: #facc15; color: #111; font-weight: 700; font-size: 13px;
+      padding: 12px; border-radius: 10px; line-height: 1.5;
+    }
+    .footer-btn {
+      max-width: 400px; width: 100%; margin: 0 auto; padding: 12px;
+      border-radius: 999px; border: 1px solid #2e333a; background: #181b1f;
+      color: #e5e7eb; text-align: center; font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div class="brand">DNS Guard</div>
+    <div class="sub">প্রবাস থেকে কানেক্টিভিটি গাইড</div>
+  </div>
+
+  <div class="card">
+    <div class="title">DNS is not set ⚠️</div>
+    <div class="desc">
+      নিচের লিংকটি কপি করে মোবাইলের Settings-এ Private DNS সার্চ করুন।
+      কাস্টম DNS বসিয়ে সেভ করুন।
+    </div>
+    <div class="dns-box">
+      <span id="dnsVal">dns1.ndns.pw</span>
+      <button onclick="copyDns()" style="background:#2e333a;color:#fff;border:0;padding:6px 10px;border-radius:6px;cursor:pointer;">Copy</button>
+    </div>
+    <button class="btn btn-blue" onclick="alert('স্ট্যাটাস চেক করা হয়েছে')">Close</button>
+    <div class="warn">
+      DNS সেট করার পরও সমস্যা থাকলে মোবাইল রিস্টার্ট করে আবার চেষ্টা করুন।
+    </div>
+  </div>
+
+  <div class="footer-btn">আপনার সমস্যা জানান</div>
+
+  <script>
+    function copyDns() {
+      const val = document.getElementById('dnsVal').innerText;
+      navigator.clipboard?.writeText(val);
+      alert('কপি হয়েছে: ' + val);
+    }
+  </script>
+</body>
+</html>
