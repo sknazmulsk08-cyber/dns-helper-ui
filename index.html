@@ -3,72 +3,592 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DNS Helper UI</title>
+  <title>SuAuth - ডিজিটাল নিরাপত্তার সঙ্গী</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
-      margin: 0; min-height: 100vh; background: #111315; color: #f3f4f6;
-      display: flex; flex-direction: column; justify-content: space-between; padding: 16px;
+      margin: 0; min-height: 100vh; background: #121212; color: #f3f4f6;
+      display: flex; flex-direction: column;
     }
-    .top { text-align: center; opacity: 0.9; }
-    .brand { font-size: 26px; font-weight: 800; letter-spacing: 0.5px; }
-    .sub { color: #9ca3af; font-size: 14px; margin-top: 6px; }
+    .hidden { display: none !important; }
+
+    /* Top Bar */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px; background: #161616; border-bottom: 1px solid #242424;
+      position: sticky; top: 0; z-index: 20;
+    }
+    .menu-btn { font-size: 24px; background: none; border: 0; color: #fff; cursor: pointer; padding: 0 6px; }
+    .logo { font-size: 22px; font-weight: 900; letter-spacing: 0.5px; color: #fff; display: flex; align-items: center; gap: 6px; }
+    .logo-icon {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px; border-radius: 6px; background: #262626; border: 1px solid #404040; font-size: 14px;
+    }
+    .dns-pill {
+      display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700;
+      padding: 5px 10px; border-radius: 999px; background: #1e1e1e; border: 1px solid #2c2c2c; cursor: pointer;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .dot-red { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+    .dot-green { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+    .text-red { color: #ef4444; }
+    .text-green { color: #22c55e; }
+
+    /* Container */
+    .container { max-width: 420px; width: 100%; margin: 0 auto; padding: 18px 16px 80px; flex: 1; }
+    .tagline { text-align: center; color: #c7d63d; font-size: 17px; font-weight: 700; margin: 4px 0 20px; }
+
+    /* Cards & Forms */
     .card {
-      max-width: 400px; width: 100%; margin: 24px auto; background: #1d2024;
-      border: 1px solid #2e333a; border-radius: 16px; padding: 22px; text-align: center;
-      box-shadow: 0 20px 50px rgba(0,0,0,.45);
+      background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 16px; padding: 20px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.4);
     }
-    .title { font-size: 22px; font-weight: 700; margin-bottom: 12px; }
-    .desc { color: #d1d5db; font-size: 14px; line-height: 1.6; }
-    .dns-box {
-      margin: 16px 0; padding: 12px; background: #121518; border-radius: 10px;
-      display: flex; align-items: center; justify-content: center; gap: 10px; font-family: monospace;
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab {
+      flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #2f2f2f;
+      background: #121212; color: #d1d5db; font-weight: 700; cursor: pointer; font-size: 14px;
     }
+    .tab.active { background: #15803d; color: #fff; border-color: #16a34a; }
+    label { display: block; font-size: 12px; color: #9ca3af; margin: 8px 0 4px; text-align: left; }
+    input, select {
+      width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #333;
+      background: #101010; color: #fff; font-size: 14px; outline: none;
+    }
+    input:focus { border-color: #16a34a; }
+    .phone-row { display: flex; gap: 8px; }
+    .phone-row select { width: 115px; flex-shrink: 0; }
+
+    /* Buttons */
     .btn {
-      width: 100%; padding: 12px; border: 0; border-radius: 10px; font-weight: 700; cursor: pointer;
+      width: 100%; padding: 12px 16px; border: 0; border-radius: 10px;
+      font-weight: 700; font-size: 15px; cursor: pointer; transition: opacity .15s;
     }
-    .btn-blue { background: #0ea5e9; color: #fff; margin-bottom: 12px; }
-    .warn {
-      background: #facc15; color: #111; font-weight: 700; font-size: 13px;
-      padding: 12px; border-radius: 10px; line-height: 1.5;
+    .btn:active { opacity: 0.85; }
+    .btn-green { background: #15803d; color: #fff; border-radius: 999px; }
+    .btn-blue { background: #0ea5e9; color: #fff; }
+    .btn-dark { background: #262626; color: #f3f4f6; border: 1px solid #3a3a3a; }
+    .btn-outline { background: transparent; color: #4ade80; border: 1px solid #15803d; border-radius: 999px; }
+
+    /* Dashboard */
+    .center { text-align: center; }
+    .acc-num { font-size: 20px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .user-icon { background: #0284c7; color: #fff; width: 24px; height: 24px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; }
+    .sub-label { color: #d1d5db; font-size: 15px; margin-top: 4px; }
+    .status-line { font-size: 22px; font-weight: 800; margin-top: 22px; display: inline-flex; align-items: center; gap: 8px; }
+    .status-msg { font-size: 17px; color: #f3f4f6; margin: 18px 0 22px; line-height: 1.5; }
+    .timer-box {
+      background: #101010; border: 1px solid #2a2a2a; border-radius: 12px;
+      padding: 12px; margin: 14px 0; font-size: 15px;
     }
-    .footer-btn {
-      max-width: 400px; width: 100%; margin: 0 auto; padding: 12px;
-      border-radius: 999px; border: 1px solid #2e333a; background: #181b1f;
-      color: #e5e7eb; text-align: center; font-size: 14px;
+    .wa-banner {
+      margin-top: 26px; background: linear-gradient(90deg, #0d5c2b, #22c55e);
+      border-radius: 14px; padding: 14px 16px; display: flex; align-items: center;
+      justify-content: space-between; gap: 10px; text-align: left;
+    }
+    .wa-banner-text { font-size: 13px; font-weight: 700; color: #fff; line-height: 1.4; }
+    .wa-join { background: #fff; color: #111; border: 0; border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 800; cursor: pointer; flex-shrink: 0; }
+
+    /* Packages */
+    .pkg-card {
+      background: #1c1c1c; border: 1px solid #2f2f2f; border-radius: 14px;
+      padding: 16px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .pkg-title { font-size: 16px; font-weight: 700; }
+    .pkg-sub { font-size: 12px; color: #9ca3af; margin-top: 3px; }
+    .pkg-price { font-size: 17px; font-weight: 800; color: #4ade80; }
+    .order-btn { background: #15803d; color: #fff; border: 0; padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 13px; cursor: pointer; margin-top: 6px; }
+
+    /* Floating Support Button */
+    .support-btn {
+      position: fixed; bottom: 16px; right: 16px; z-index: 30;
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #141414; border: 1px solid #2e4a35; color: #e5e7eb;
+      padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5); cursor: pointer;
+    }
+
+    /* Drawer Menu */
+    .drawer-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 40; }
+    .drawer {
+      position: fixed; top: 0; left: 0; bottom: 0; width: 260px; background: #181818;
+      border-right: 1px solid #2a2a2a; z-index: 50; padding: 20px 16px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .drawer-item {
+      width: 100%; text-align: left; background: #222; border: 1px solid #2f2f2f;
+      color: #f3f4f6; padding: 12px 14px; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .drawer-item:hover { background: #2b2b2b; }
+
+    /* Modals */
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 60;
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal {
+      max-width: 390px; width: 100%; background: #1e1e1e; border: 1px solid #333;
+      border-radius: 18px; padding: 22px 20px; text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+    }
+    .modal h3 { margin: 0 0 12px; font-size: 22px; }
+    .modal p { font-size: 14px; color: #e5e7eb; line-height: 1.6; margin: 0 0 14px; }
+    .dns-copy-row {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      margin: 14px 0 18px; font-family: monospace; font-size: 16px;
+      background: #121212; padding: 10px 14px; border-radius: 10px; border: 1px solid #2f2f2f;
+    }
+    .copy-icon { background: #0ea5e9; color: #fff; border: 0; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .warn-yellow {
+      background: #facc15; color: #111; font-weight: 800; font-size: 13px;
+      padding: 12px; border-radius: 10px; line-height: 1.5; margin-top: 14px;
+    }
+    .pay-tabs { display: flex; gap: 8px; margin: 12px 0; }
+    .note-box {
+      background: #231f10; border: 1px solid #5c4b14; color: #fde047;
+      font-size: 12px; padding: 10px; border-radius: 10px; margin-top: 12px; line-height: 1.5; text-align: left;
     }
   </style>
 </head>
 <body>
-  <div class="top">
-    <div class="brand">DNS Guard</div>
-    <div class="sub">প্রবাস থেকে কানেক্টিভিটি গাইড</div>
-  </div>
 
-  <div class="card">
-    <div class="title">DNS is not set ⚠️</div>
-    <div class="desc">
-      নিচের লিংকটি কপি করে মোবাইলের Settings-এ Private DNS সার্চ করুন।
-      কাস্টম DNS বসিয়ে সেভ করুন।
+  <!-- Topbar -->
+  <div class="topbar">
+    <button class="menu-btn" onclick="openDrawer()">☰</button>
+    <div class="logo" onclick="showView('home')" style="cursor:pointer;">
+      <span class="logo-icon">SA</span> SuAuth
     </div>
-    <div class="dns-box">
-      <span id="dnsVal">dns1.ndns.pw</span>
-      <button onclick="copyDns()" style="background:#2e333a;color:#fff;border:0;padding:6px 10px;border-radius:6px;cursor:pointer;">Copy</button>
-    </div>
-    <button class="btn btn-blue" onclick="alert('স্ট্যাটাস চেক করা হয়েছে')">Close</button>
-    <div class="warn">
-      DNS সেট করার পরও সমস্যা থাকলে মোবাইল রিস্টার্ট করে আবার চেষ্টা করুন।
+    <div id="topDnsPill" class="dns-pill text-red" onclick="openDnsModal()">
+      <span>DNS</span><span id="topDnsDot" class="dot dot-red"></span>
     </div>
   </div>
 
-  <div class="footer-btn">আপনার সমস্যা জানান</div>
+  <!-- Main Container -->
+  <div class="container">
+    <div class="tagline">আপনার ডিজিটাল নিরাপত্তার একমাত্র সঙ্গী!</div>
+
+    <!-- 1. AUTH VIEW (Login / Register) -->
+    <div id="viewAuth" class="card">
+      <div class="tabs">
+        <button id="tabLogin" class="tab active" onclick="switchAuthTab('login')">লগইন করুন</button>
+        <button id="tabReg" class="tab" onclick="switchAuthTab('register')">নতুন অ্যাকাউন্ট করুন</button>
+      </div>
+
+      <div id="regOnlyFields" class="hidden">
+        <label>পুরো নাম</label>
+        <input id="regName" type="text" placeholder="আপনার পুরো নাম লিখুন" />
+
+        <label>ইমেইল (Gmail)</label>
+        <input id="regEmail" type="email" placeholder="example@gmail.com" />
+      </div>
+
+      <label>মোবাইল / হোয়াটসঅ্যাপ নাম্বার</label>
+      <div class="phone-row">
+        <select id="countryCode">
+          <option value="+966">🇸🇦 +966</option>
+          <option value="+880">🇧🇩 +880</option>
+          <option value="+971">🇦🇪 +971</option>
+          <option value="+974">🇶🇦 +974</option>
+          <option value="+965">🇰🇼 +965</option>
+          <option value="+60">🇲🇾 +60</option>
+        </select>
+        <input id="phoneInput" type="tel" placeholder="566746658" />
+      </div>
+
+      <label>পাসওয়ার্ড</label>
+      <input id="passInput" type="password" placeholder="পাসওয়ার্ড দিন" />
+
+      <div id="confirmPassWrap" class="hidden">
+        <label>পাসওয়ার্ড নিশ্চিত করুন</label>
+        <input id="confirmPassInput" type="password" placeholder="পাসওয়ার্ড আবার দিন" />
+      </div>
+
+      <button id="authSubmitBtn" class="btn btn-green" style="margin-top:16px;" onclick="handleAuthSubmit()">সাইন ইন</button>
+
+      <div class="note-box">
+        <strong>নোট:</strong> এটি একটি HTML ডেমো UI। নতুন অ্যাকাউন্ট করলে ওটিপি ভেরিফিকেশনের (ডেমো কোড: <b>1234</b>) পর ৩০ মিনিটের ফ্রি ট্রায়াল চালু করতে পারবেন।
+      </div>
+    </div>
+
+    <!-- 2. HOME / DASHBOARD VIEW -->
+    <div id="viewHome" class="hidden center">
+      <div class="acc-num">
+        <span class="user-icon">👤</span>
+        <span id="dashPhone">+9660566746658</span>
+      </div>
+      <div class="sub-label">Account Number</div>
+
+      <div id="dashStatusLine" class="status-line text-red">
+        <span id="dashStatusIcon">⊗</span>
+        <span id="dashStatusText">Inactive</span>
+      </div>
+      <div class="sub-label">Status</div>
+
+      <div id="timerBox" class="timer-box hidden">
+        মেয়াদ বাকি: <strong id="timerText" style="color:#4ade80;">00:00</strong>
+      </div>
+
+      <div id="dashMessage" class="status-msg">
+        আপনার একাউন্টটি এখনো অ্যাক্টিভ হয়নি। ফ্রি ট্রায়াল শুরু করতে নিচের বাটনে চাপুন।
+      </div>
+
+      <!-- Action Buttons based on State -->
+      <div id="inactiveBtns">
+        <button class="btn btn-green" style="max-width:240px;" onclick="startTrial()">▶ ৩০ মিনিটের ফ্রি ট্রায়াল শুরু করুন</button>
+      </div>
+
+      <div id="activeBtns" class="hidden" style="display:flex;flex-direction:column;gap:10px;max-width:260px;margin:0 auto;">
+        <button class="btn btn-green" onclick="doReauth()">↻ রিঅথ (Re-auth)</button>
+        <button class="btn btn-blue" onclick="openBkashDemo()">বিকাশ অ্যাপ ওপেন করুন</button>
+      </div>
+
+      <div id="expiredBtns" class="hidden">
+        <button class="btn btn-green" style="max-width:220px;" onclick="showView('packages')">↻ প্যাকেজ কিনুন</button>
+      </div>
+
+      <div class="wa-banner">
+        <div class="wa-banner-text">গুরুত্বপূর্ণ সব আপডেট সঙ্গে সঙ্গে পেতে হোয়াটসঅ্যাপ চ্যানেলে জয়েন করুন।</div>
+        <button class="wa-join" onclick="alert('ডেমো বাটন: এখানে আপনার হোয়াটসঅ্যাপ চ্যানেলের লিংক যুক্ত করতে পারবেন।')">Join Now</button>
+      </div>
+    </div>
+
+    <!-- 3. PACKAGES VIEW -->
+    <div id="viewPackages" class="hidden">
+      <h3 style="text-align:center;margin:0 0 14px;">প্যাকেজ সমূহ</h3>
+
+      <div class="pkg-card">
+        <div>
+          <div class="pkg-title">১ মাস</div>
+          <div class="pkg-sub">৩০ দিন মেয়াদ</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="pkg-price">১২৫০ টাকা</div>
+          <button class="order-btn" onclick="openPayModal('১ মাস', '1250')">অর্ডার করুন</button>
+        </div>
+      </div>
+
+      <div class="pkg-card">
+        <div>
+          <div class="pkg-title">৩ মাস</div>
+          <div class="pkg-sub">৯০ দিন মেয়াদ</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="pkg-price">৩৭২৫ টাকা</div>
+          <button class="order-btn" onclick="openPayModal('৩ মাস', '3725')">অর্ডার করুন</button>
+        </div>
+      </div>
+
+      <div class="pkg-card">
+        <div>
+          <div class="pkg-title">১ বছর</div>
+          <div class="pkg-sub">ফ্রি প্রিপেইড সিম রোমিং সহ</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="pkg-price">১৪৫০০ টাকা</div>
+          <button class="order-btn" onclick="openPayModal('১ বছর', '14500')">অর্ডার করুন</button>
+        </div>
+      </div>
+
+      <button class="btn btn-dark" style="margin-top:8px;" onclick="showView('home')">← হোমে ফিরে যান</button>
+    </div>
+
+    <!-- 4. SETTINGS VIEW -->
+    <div id="viewSettings" class="hidden">
+      <div class="card center">
+        <h3 style="margin:0 0 10px;">Private DNS সেটিংস</h3>
+        <p style="font-size:13px;color:#d1d5db;line-height:1.6;">
+          নিচের লিঙ্কটি কপি করে মোবাইলের Settings-এ Private DNS সার্চ করুন। Private DNS-এর শেষ অপশনটি সিলেক্ট করে বক্সে লিঙ্কটি পেস্ট করে সেভ করুন।
+        </p>
+        <div class="dns-copy-row">
+          <span id="dnsTextSettings">dns1.ndns.pw</span>
+          <button class="copy-icon" onclick="copyDns()">Copy</button>
+        </div>
+        <button class="btn btn-green" onclick="markDnsSet()">আমি DNS সেট করেছি (Verify)</button>
+        <button class="btn btn-dark" style="margin-top:10px;" onclick="showView('home')">← হোমে ফিরে যান</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Support Button -->
+  <button class="support-btn" onclick="alert('আপনার সমস্যা জানাতে এখানে হোয়াটসঅ্যাপ সাপোর্ট লিংক বসানো যাবে।')">
+    <span style="color:#22c55e;">●</span> আপনার সমস্যা জানান
+  </button>
+
+  <!-- Drawer Menu -->
+  <div id="drawerBg" class="drawer-bg hidden" onclick="closeDrawer()"></div>
+  <div id="drawer" class="drawer hidden">
+    <h3 style="margin:0 0 12px;color:#c7d63d;">SuAuth Menu</h3>
+    <button class="drawer-item" onclick="showView('home');closeDrawer();">🏠 হোম</button>
+    <button class="drawer-item" onclick="showView('settings');closeDrawer();">⚙️ সেটিংস (DNS)</button>
+    <button class="drawer-item" onclick="showView('packages');closeDrawer();">📦 প্যাকেজ কিনুন</button>
+    <button class="drawer-item" style="color:#f87171;margin-top:auto;" onclick="logout()">🚪 লগআউট</button>
+  </div>
+
+  <!-- DNS Warning Modal -->
+  <div id="dnsModal" class="modal-bg">
+    <div class="modal">
+      <h3>DNS is not set ⚠️</h3>
+      <p>
+        নিচের লিঙ্কটি কপি করে মোবাইলের Settings-এ Private DNS সার্চ করুন। Private DNS-এর শেষ অপশনটি সিলেক্ট করে বক্সে লিঙ্কটি পেস্ট করে সেভ করুন।
+      </p>
+      <div class="dns-copy-row">
+        <span id="dnsTextModal">dns1.ndns.pw</span>
+        <button class="copy-icon" onclick="copyDns()">Copy</button>
+      </div>
+      <button class="btn btn-blue" onclick="markDnsSet()">Close</button>
+      <div class="warn-yellow">
+        DNS সেট করার পরও যদি এই মেসেজটি দেখায় তাহলে মোবাইল বন্ধ করে পুনরায় চালু করুন।
+      </div>
+    </div>
+  </div>
+
+  <!-- OTP Modal -->
+  <div id="otpModal" class="modal-bg hidden">
+    <div class="modal">
+      <h3>OTP ভেরিফিকেশন</h3>
+      <p>আপনার হোয়াটসঅ্যাপ নাম্বারে পাঠানো ৪ ডিজিটের কোডটি দিন।<br/><small style="color:#4ade80;">(ডেমো কোড: 1234)</small></p>
+      <input id="otpInput" type="text" placeholder="1234" style="text-align:center;font-size:20px;letter-spacing:6px;margin-bottom:14px;" />
+      <button class="btn btn-green" onclick="verifyOtp()">সাবমিট করুন</button>
+    </div>
+  </div>
+
+  <!-- Payment Modal -->
+  <div id="payModal" class="modal-bg hidden">
+    <div class="modal">
+      <h3 id="payTitle">প্যাকেজ অর্ডার</h3>
+      <p id="payAmountText" style="color:#4ade80;font-weight:700;"></p>
+      <div class="pay-tabs">
+        <button id="payNagadTab" class="tab active" onclick="setPayMethod('nagad')">নগদ</button>
+        <button id="payBkashTab" class="tab" onclick="setPayMethod('bkash')">বিকাশ</button>
+      </div>
+      <div id="payInstruction" style="font-size:13px;color:#d1d5db;text-align:left;line-height:1.5;background:#121212;padding:10px;border-radius:10px;margin-bottom:12px;">
+        নগদ অ্যাপ বা *167# ডায়াল করে সেন্ড মানি করুন এবং নিচে Transaction ID (TrxID) দিন।
+      </div>
+      <input id="trxInput" type="text" placeholder="Transaction ID (যেমন: 9X7A2B...)" style="margin-bottom:12px;" />
+      <button class="btn btn-green" onclick="verifyPaymentDemo()">ভেরিফাই করুন (Demo)</button>
+      <button class="btn btn-dark" style="margin-top:8px;" onclick="closePayModal()">বাতিল</button>
+    </div>
+  </div>
 
   <script>
-    function copyDns() {
-      const val = document.getElementById('dnsVal').innerText;
-      navigator.clipboard?.writeText(val);
-      alert('কপি হয়েছে: ' + val);
+    const DNS_HOST = 'dns1.ndns.pw';
+    const TRIAL_MS = 30 * 60 * 1000;
+    const MONTH_MS = 30 * 24 * 60 * 60 * 1000;
+    let authMode = 'login';
+    let pendingRegUser = null;
+    let timerInt = null;
+    let selectedPkgDays = 30;
+
+    function getUsers() { return JSON.parse(localStorage.getItem('su_users') || '{}'); }
+    function saveUsers(u) { localStorage.setItem('su_users', JSON.stringify(u)); }
+    function getSession() { return localStorage.getItem('su_session'); }
+
+    function updateDnsBadge() {
+      const isSet = localStorage.getItem('su_dns_set') === '1';
+      const pill = document.getElementById('topDnsPill');
+      const dot = document.getElementById('topDnsDot');
+      pill.className = 'dns-pill ' + (isSet ? 'text-green' : 'text-red');
+      dot.className = 'dot ' + (isSet ? 'dot-green' : 'dot-red');
     }
+
+    function openDnsModal() { document.getElementById('dnsModal').classList.remove('hidden'); }
+    function markDnsSet() {
+      localStorage.setItem('su_dns_set', '1');
+      updateDnsBadge();
+      document.getElementById('dnsModal').classList.add('hidden');
+    }
+    function copyDns() {
+      navigator.clipboard?.writeText(DNS_HOST).catch(() => {});
+      alert('কপি হয়েছে: ' + DNS_HOST);
+    }
+
+    function openDrawer() {
+      if (!getSession()) return;
+      document.getElementById('drawerBg').classList.remove('hidden');
+      document.getElementById('drawer').classList.remove('hidden');
+    }
+    function closeDrawer() {
+      document.getElementById('drawerBg').classList.add('hidden');
+      document.getElementById('drawer').classList.add('hidden');
+    }
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
+      document.getElementById('tabReg').classList.toggle('active', mode === 'register');
+      document.getElementById('regOnlyFields').classList.toggle('hidden', mode !== 'register');
+      document.getElementById('confirmPassWrap').classList.toggle('hidden', mode !== 'register');
+      document.getElementById('authSubmitBtn').innerText = mode === 'login' ? 'সাইন ইন' : 'সাইন আপ';
+    }
+
+    function handleAuthSubmit() {
+      const code = document.getElementById('countryCode').value;
+      const phoneRaw = document.getElementById('phoneInput').value.trim().replace(/^0+/, '');
+      const fullPhone = code + phoneRaw;
+      const pass = document.getElementById('passInput').value.trim();
+      if (!phoneRaw || !pass) return alert('মোবাইল নাম্বার ও পাসওয়ার্ড দিন।');
+
+      const users = getUsers();
+      if (authMode === 'register') {
+        const name = document.getElementById('regName').value.trim();
+        const email = document.getElementById('regEmail').value.trim();
+        const cpass = document.getElementById('confirmPassInput').value.trim();
+        if (!name || !email) return alert('নাম ও ইমেইল দিন।');
+        if (pass !== cpass) return alert('দুটি পাসওয়ার্ড মেলেনি।');
+        if (users[fullPhone]) return alert('এই নাম্বার দিয়ে আগেই অ্যাকাউন্ট খোলা আছে। লগইন করুন।');
+
+        pendingRegUser = { name, email, phone: fullPhone, pass, status: 'inactive', expiresAt: 0 };
+        document.getElementById('otpModal').classList.remove('hidden');
+      } else {
+        const u = users[fullPhone];
+        if (!u || u.pass !== pass) return alert('নাম্বার বা পাসওয়ার্ড ভুল।');
+        localStorage.setItem('su_session', fullPhone);
+        showView('home');
+      }
+    }
+
+    function verifyOtp() {
+      const otp = document.getElementById('otpInput').value.trim();
+      if (otp !== '1234') return alert('ভুল OTP! ডেমো কোড 1234 ব্যবহার করুন।');
+      const users = getUsers();
+      users[pendingRegUser.phone] = pendingRegUser;
+      saveUsers(users);
+      localStorage.setItem('su_session', pendingRegUser.phone);
+      document.getElementById('otpModal').classList.add('hidden');
+      alert('অভিনন্দন! অ্যাকাউন্ট সফলভাবে খোলা হয়েছে।');
+      showView('home');
+    }
+
+    function showView(view) {
+      ['viewAuth', 'viewHome', 'viewPackages', 'viewSettings'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      if (!getSession()) {
+        document.getElementById('viewAuth').classList.remove('hidden');
+        return;
+      }
+      if (view === 'home') {
+        document.getElementById('viewHome').classList.remove('hidden');
+        renderDashboard();
+      } else if (view === 'packages') {
+        document.getElementById('viewPackages').classList.remove('hidden');
+      } else if (view === 'settings') {
+        document.getElementById('viewSettings').classList.remove('hidden');
+      }
+    }
+
+    function renderDashboard() {
+      const phone = getSession();
+      const u = getUsers()[phone];
+      if (!u) return logout();
+      document.getElementById('dashPhone').innerText = u.phone;
+
+      clearInterval(timerInt);
+      const tick = () => {
+        const cur = getUsers()[phone];
+        const statusLine = document.getElementById('dashStatusLine');
+        const statusIcon = document.getElementById('dashStatusIcon');
+        const statusText = document.getElementById('dashStatusText');
+        const msg = document.getElementById('dashMessage');
+        const timerBox = document.getElementById('timerBox');
+        const inBtns = document.getElementById('inactiveBtns');
+        const actBtns = document.getElementById('activeBtns');
+        const expBtns = document.getElementById('expiredBtns');
+
+        inBtns.classList.add('hidden');
+        actBtns.classList.add('hidden');
+        expBtns.classList.add('hidden');
+
+        if (cur.status === 'inactive') {
+          statusLine.className = 'status-line text-red';
+          statusIcon.innerText = '⊗';
+          statusText.innerText = 'Inactive';
+          msg.innerText = 'আপনার একাউন্টটি এখনো অ্যাক্টিভ হয়নি। ফ্রি ট্রায়াল শুরু করতে নিচের বাটনে চাপুন।';
+          timerBox.classList.add('hidden');
+          inBtns.classList.remove('hidden');
+        } else if (cur.expiresAt > Date.now()) {
+          statusLine.className = 'status-line text-green';
+          statusIcon.innerText = '●';
+          statusText.innerText = 'Active';
+          msg.innerText = 'আপনার অ্যাকাউন্ট সক্রিয় আছে। নিচের রিঅথ (Re-auth) বাটনে চাপ দিন।';
+          timerBox.classList.remove('hidden');
+          actBtns.classList.remove('hidden');
+
+          const rem = cur.expiresAt - Date.now();
+          const d = Math.floor(rem / 86400000);
+          const h = Math.floor((rem % 86400000) / 3600000);
+          const m = Math.floor((rem % 3600000) / 60000);
+          const s = Math.floor((rem % 60000) / 1000);
+          document.getElementById('timerText').innerText = d > 0 ? `${d} দিন ${h} ঘণ্টা ${m} মিনিট` : `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        } else {
+          statusLine.className = 'status-line text-red';
+          statusIcon.innerText = '⊗';
+          statusText.innerText = 'Expired';
+          msg.innerText = 'দুঃখিত! আপনার একাউন্ট এর মেয়াদ শেষ।';
+          timerBox.classList.add('hidden');
+          expBtns.classList.remove('hidden');
+        }
+      };
+      tick();
+      timerInt = setInterval(tick, 1000);
+    }
+
+    function startTrial() {
+      const users = getUsers();
+      const phone = getSession();
+      users[phone].status = 'active';
+      users[phone].expiresAt = Date.now() + TRIAL_MS;
+      saveUsers(users);
+      alert('অভিনন্দন! ৩০ মিনিটের ট্রায়াল চালু হয়েছে।');
+      renderDashboard();
+    }
+
+    function doReauth() {
+      alert('Success! (ডেমো Re-auth সম্পন্ন হয়েছে। মনে রাখবেন: এটি আসল VPN/DNS সার্ভার ছাড়া বিকাশ আনব্লক করে না।)');
+    }
+
+    function openBkashDemo() {
+      alert('ডেমো মোড: এটি শুধু ইন্টারফেস প্রিভিউ। আসল বিকাশ/নগদ ব্যবহারের জন্য অফিশিয়াল সাপোর্ট বা রোমিং সিম প্রয়োজন।');
+    }
+
+    function openPayModal(title, price) {
+      selectedPkgDays = title === '১ মাস' ? 30 : (title === '৩ মাস' ? 90 : 365);
+      document.getElementById('payTitle').innerText = title + ' প্যাকেজ অর্ডার';
+      document.getElementById('payAmountText').innerText = 'মোট টাকা: ' + price + ' ৳';
+      document.getElementById('payModal').classList.remove('hidden');
+    }
+    function closePayModal() { document.getElementById('payModal').classList.add('hidden'); }
+    function setPayMethod(m) {
+      document.getElementById('payNagadTab').classList.toggle('active', m === 'nagad');
+      document.getElementById('payBkashTab').classList.toggle('active', m === 'bkash');
+      document.getElementById('payInstruction').innerText = m === 'nagad'
+        ? 'নগদ অ্যাপ বা *167# ডায়াল করে সেন্ড মানি করুন এবং নিচে Transaction ID (TrxID) দিন।'
+        : 'বিকাশ নাম্বার ও ওটিপি ভেরিফিকেশনের ডেমো হিসেবে যেকোনো TrxID লিখে ভেরিফাই চাপুন।';
+    }
+    function verifyPaymentDemo() {
+      const trx = document.getElementById('trxInput').value.trim();
+      if (!trx) return alert('যেকোনো ডেমো TrxID লিখুন।');
+      const users = getUsers();
+      const phone = getSession();
+      users[phone].status = 'active';
+      users[phone].expiresAt = Date.now() + (selectedPkgDays * 86400000);
+      saveUsers(users);
+      closePayModal();
+      alert('ভেরিফিকেশন সফল (Demo)! প্যাকেজ চালু হয়েছে।');
+      showView('home');
+    }
+
+    function logout() {
+      localStorage.removeItem('su_session');
+      clearInterval(timerInt);
+      showView('auth');
+    }
+
+    // Init
+    updateDnsBadge();
+    if (localStorage.getItem('su_dns_set') === '1') {
+      document.getElementById('dnsModal').classList.add('hidden');
+    }
+    showView(getSession() ? 'home' : 'auth');
   </script>
 </body>
 </html>
